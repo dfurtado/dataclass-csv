@@ -17,6 +17,7 @@ from .mocks import (
     SSN,
     UserWithEmail,
     UserWithOptionalEmail,
+    UserWithUnionField,
 )
 
 
@@ -275,6 +276,15 @@ def test_dt_different_order_as_csv(create_csv):
     with csv_file.open() as f:
         reader = DataclassReader(f, UserWithEmail)
         list(reader)
+
+
+def test_unsupported_union_field_raises_csv_value_error(create_csv):
+    csv_file = create_csv({"name": "User1", "value": "abc"})
+
+    with csv_file.open() as f:
+        reader = DataclassReader(f, UserWithUnionField)
+        with pytest.raises(CsvValueError):
+            list(reader)
 
 
 def test_dt_different_order_as_csv_and_option_field(create_csv):

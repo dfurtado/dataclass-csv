@@ -253,7 +253,7 @@ class DataclassReader(Generic[T]):
 
             try:
                 transformed_value = field_type(value)
-            except ValueError as e:
+            except (ValueError, TypeError) as e:
                 raise CsvValueError(
                     (
                         f"The field `{field.name}` is defined as {field.type} "

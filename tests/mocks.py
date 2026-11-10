@@ -5,7 +5,7 @@ from datetime import date, datetime
 
 from dataclass_csv import dateformat, accept_whitespaces
 
-from typing import Optional
+from typing import Optional, Union
 
 
 @dataclasses.dataclass
@@ -135,3 +135,9 @@ class UserWithEmail:
 class UserWithOptionalEmail:
     name: str
     email: str = "not specified"
+
+
+@dataclasses.dataclass
+class UserWithUnionField:
+    name: str
+    value: Union[int, str]
