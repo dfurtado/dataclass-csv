@@ -5,7 +5,7 @@ F = TypeVar("F", bound=Callable[..., Any])
 
 def dateformat(date_format: str) -> Callable[[F], F]:
     """The dateformat decorator is used to specify the format
-    the `DataclassReader` should use when parsing datetime strings.
+    the `DataclassReader` should use when parsing date and time strings.
 
     Usage:
         >>> from dataclasses import dataclass

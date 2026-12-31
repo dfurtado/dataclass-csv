@@ -1,8 +1,10 @@
 import pytest
 import dataclasses
 
-from datetime import date, datetime
-from dataclass_csv import DataclassReader, CsvValueError
+from datetime import date, datetime, time
+from io import StringIO
+
+from dataclass_csv import DataclassReader, CsvValueError, dateformat
 
 from .mocks import (
     User,
@@ -193,6 +195,45 @@ def test_reader_with_date(create_csv):
         assert len(items) > 0
         assert isinstance(items[0].create_date, date)
         assert items[0].create_date == date(2019, 1, 1)
+
+
+def test_reader_with_time(create_csv):
+    @dateformat("%H:%M:%S")
+    @dataclasses.dataclass
+    class Event:
+        starts_at: time
+        ends_at: time = dataclasses.field(metadata={"dateformat": "%H:%M%z"})
+
+    csv_file = create_csv({"starts_at": "09:30:45", "ends_at": "10:15+0530"})
+
+    with csv_file.open() as f:
+        items = list(DataclassReader(f, Event))
+
+    assert items[0].starts_at == time(9, 30, 45)
+    assert items[0].ends_at == time.fromisoformat("10:15:00+05:30")
+
+
+def test_invalid_time_reports_csv_line():
+    @dateformat("%H:%M")
+    @dataclasses.dataclass
+    class Event:
+        starts_at: time
+
+    csv_file = StringIO("starts_at\n09:30\n25:00\n")
+
+    with pytest.raises(CsvValueError) as exc:
+        list(DataclassReader(csv_file, Event))
+
+    assert exc.value.line_number == 3
+
+
+def test_time_without_format_suggests_time_field():
+    @dataclasses.dataclass
+    class Event:
+        starts_at: time
+
+    with pytest.raises(AttributeError, match="starts_at: time = field"):
+        list(DataclassReader(StringIO("starts_at\n09:30\n"), Event))
 
 
 def test_should_parse_user_defined_types(create_csv):
