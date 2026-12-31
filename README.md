@@ -15,7 +15,7 @@ Represent CSV rows as dataclass instances for cleaner, more structured code.
 `DataclassReader` uses type annotations to validate CSV data automatically.
 
 ### 🔄 Automatic type conversion  
-Supports `str`, `int`, `float`, `complex`, `datetime`, and `bool`, plus any type whose constructor accepts a single string argument.
+Supports `str`, `int`, `float`, `complex`, `date`, `datetime`, `time`, and `bool`, plus any type whose constructor accepts a single string argument.
 
 ### 🧭 Detailed error reporting  
 Pinpoints exactly which line in the CSV contains invalid data, making troubleshooting easier.
@@ -205,9 +205,9 @@ and assign it to the **firstname** property in the dataclass.
 
 ### Supported type annotation
 
-Currently, `DataclassReader` supports the following types: `int`, `str`, `float`, `complex`, `datetime`, and `bool`.
+Currently, `DataclassReader` supports the following types: `int`, `str`, `float`, `complex`, `date`, `datetime`, `time`, and `bool`.
 
-When working with a datetime property, you must use the `dateformat` decorator to specify how the date should be parsed. For example:
+For `date`, `datetime`, and `time` fields, specify the format with the `dateformat` decorator or field metadata. For a `time` field, use `%H:%M` to read `09:30` or `%H:%M%z` to retain the offset in `09:30+0530`.
 
 ```python
 from dataclasses import dataclass

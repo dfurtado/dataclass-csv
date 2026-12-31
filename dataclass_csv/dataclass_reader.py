@@ -1,7 +1,7 @@
 import dataclasses
 import csv
 
-from datetime import date, datetime
+from datetime import date, datetime, time
 from typing import Union, Type, Optional, Sequence, Dict, Any, List, Generic, TypeVar
 
 import typing
@@ -189,12 +189,12 @@ class DataclassReader(Generic[T]):
         if not dateformat:
             raise AttributeError(
                 (
-                    "Unable to parse the datetime string value. Date format "
-                    "not specified. To specify a date format for all "
-                    "datetime fields in the class, use the @dateformat "
+                    f"Unable to parse the {field_type.__name__} string value. "
+                    "Date format not specified. To specify a date format for all "
+                    "date and time fields in the class, use the @dateformat "
                     "decorator. To define a date format specifically for this "
                     "field, change its definition to: "
-                    f"`{field.name}: datetime = field(metadata="
+                    f"`{field.name}: {field_type.__name__} = field(metadata="
                     "{'dateformat': <date_format>})`."
                 )
             )
@@ -203,6 +203,8 @@ class DataclassReader(Generic[T]):
 
         if field_type == date:
             return datetime_obj.date()
+        elif field_type == time:
+            return datetime_obj.timetz()
         else:
             return datetime_obj
 
@@ -229,7 +231,7 @@ class DataclassReader(Generic[T]):
                 if len(type_args) == 1:
                     field_type = type_args[0]
 
-            if field_type is datetime or field_type is date:
+            if field_type in (datetime, date, time):
                 try:
                     transformed_value = self._parse_date_value(field, value, field_type)
                 except ValueError as ex:
